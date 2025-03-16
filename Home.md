@@ -1,80 +1,76 @@
-Redwin Wiki
-Genel Bakış
+Redwin Wiki Overview
 
-Redwin PowerShell komutlarını şifrelemek ve obfuskasyon yapmak malware ler üretmek ve hackerin işini kolaylaştırmak için kullanılan bir araçtır. Bu araç, güvenlik testlerinde kullanılan zararlı kodların tespit edilmesini zorlaştırır. XOR şifrelemesi, Base64 kodlama ve karmaşık değişken isimlendirme teknikleriyle, kullanıcıların girilen komutları gizler. Aynı zamanda, güvenlik yazılımlarını geçmek ve güvenliği test etmek amacıyla obfuskasyon yapılır.
-1. PowerShell Payload & Socket Server
+Redwin PowerShell commands are encrypted and obfuscated to produce malware and make the hacker's job easier. This tool makes it difficult to detect malicious codes used in security tests. It hides the commands entered by users with XOR encryption, Base64 encoding and complex variable naming techniques. At the same time, obfuscation is done in order to bypass security software and test security.
 
-Bu kod, belirli bir IP adresi ve port üzerinde bir PowerShell payload listesi sunan bir sunucu oluşturur. Sunucu, istemcilerle bağlantı kurar, gelen veriyi alır ve kullanıcı tarafından verilen PowerShell komutunu istemciye gönderir. Ayrıca, bağlantıdan gelen yanıtı ekrana yazdırır.
+PowerShell Payload & Socket Server
 
-Kod Açıklaması:
+This code creates a server that offers a PowerShell payload list on a specific IP address and port. The server connects to the clients, receives incoming data and sends the PowerShell command given by the user to the client. It also prints the response from the connection to the screen.
 
-    socket: Bu modül, istemci ve sunucu arasındaki iletişim için kullanılır.
-    pyload: Bu değişken, sunucuda gösterilecek olan PowerShell payload komutlarının listesini içerir.
-    start_server(): Sunucunun başlatılmasını sağlayan ana fonksiyon.
-        server_socket.bind(): Belirtilen IP adresi ve port ile sunucu başlatılır.
-        server_socket.listen(5): Sunucu, istemci bağlantılarını kabul etmeye başlar.
-        Kullanıcıdan alınan komut, client_socket.sendall(command.encode()) ile istemciye gönderilir.
+Code Description:
 
-2. Payload Obfuscator with XOR Encryption and Base64 Encoding
+socket: This module is used for communication between the client and the server.
+pyload: This variable contains the list of PowerShell payload commands to be displayed on the server.
+start_server(): The main function that starts the server.
+server_socket.bind(): The server is started with the specified IP address and port.
 
-Bu araç, kullanıcıdan alınan PowerShell komutlarını şifreleyerek obfuskasyon yapar. Komut, önce XOR şifrelemesiyle gizlenir, ardından Base64 formatında kodlanır ve obfuskasyon sağlamak için değişken isimleri rastgele oluşturulur. Bu işlem sonucunda, kullanıcı komutları zararlı yazılımlar tarafından tespit edilmeyecek şekilde gizlenmiş olur.
+server_socket.listen(5): The server starts accepting client connections.
+The command received from the user is sent to the client with client_socket.sendall(command.encode()).
 
-Kod Açıklaması:
+Payload Obfuscator with XOR Encryption and Base64 Encoding
 
-    random_var(): Rastgele değişken isimleri oluşturur. Bu isimler PowerShell komutlarının okunabilirliğini azaltır.
-    xor_encrypt(): Verilen veriyi XOR şifrelemesiyle şifreler.
-    base64_encode(): Şifrelenmiş veriyi Base64 formatında kodlar.
-    split_string(): Base64 kodlanmış veriyi parçalar halinde sunar.
-    generate_payload(): Kullanıcı tarafından sağlanan komutu XOR şifrelemesi ve Base64 kodlaması ile gizler. Ardından, gizli komut PowerShell'e obfuskasyon eklenerek formatlanır.
+This tool encrypts and obfuscates the PowerShell commands received from the user. The command is first hidden with XOR encryption, then encoded in Base64 format and variable names are randomly generated to provide obfuscation. As a result of this process, user commands are hidden in a way that they cannot be detected by malware.
 
-Kullanım Talimatları
-1. PowerShell Payload & Socket Server
+Code Description:
 
-    Adım 1: Sunucuyu başlatmak için aracı açtığınızda winploit yerinde aşağıdaki komutu çalıştırın:
+random_var(): Generates random variable names. These names reduce the readability of PowerShell commands.
 
-    /connect
+xor_encrypt(): Encrypts the given data with XOR encryption.
 
-    Adım 2: Sunucu, belirtilen IP adresi ve port üzerinden istemcilerle bağlantı kuracaktır. İstemciye göndermek istediğiniz PowerShell komutlarını yazabilirsiniz.
+base64_encode(): Encodes the encrypted data in Base64 format.
+split_string(): Provides Base64 encoded data in chunks.
 
-    Notlar:
-        Sunucu, gelen her bağlantıyı kabul eder ve kullanıcıdan gelen komutları istemciye iletir.
-        Bu kod, ağ üzerinden zararlı payload’ların iletilmesi için kullanılan bir yapıdır. Bu nedenle dikkatle kullanılmalıdır.
+generate_payload(): Obfuscates the user-supplied command with XOR encryption and Base64 encoding. Then, the hidden command is formatted by adding obfuscation to PowerShell.
 
-2. Payload Obfuscator with XOR Encryption and Base64 Encoding
+Usage Instructions
 
-    Adım 1:komut satırında araçta aşağıdaki komutu çalıştırarak özeliği başlatın:
+PowerShell Payload & Socket Server
 
-    /bypass
+Step 1: When you open the tool to start the server, run the following command in place of winploit:
 
-    Adım 2: Ekrana, PowerShell komutunu girmeniz için bir istem çıkacaktır. Komutunuzu yazın ve Enter tuşuna basın.
+/connect
 
-    Adım 3: Obfuskasyon işlemi tamamlandığında, PowerShell payload’ınız şifrelenmiş ve obfuskasyon yapılmış bir şekilde ekranda gösterilecektir. Bu şifreli komutu kullanabilirsiniz.
+Step 2: The server will connect to the clients via the specified IP address and port. You can write the PowerShell commands you want to send to the client.
 
-Özellikler
-1. PowerShell Payload Listesi
+Notes: The server accepts every incoming connection and forwards the commands from the user to the client. This code is a structure used to transmit malicious payloads over the network. Therefore, it should be used with caution.
 
-Sunucu tarafında, bir dizi pre-configured PowerShell payload’ı bulunmaktadır. Bu payload’lar, ağ bilgilerini, sistem bilgilerini alabilir, Wi-Fi şifrelerini yakalayabilir, ekran görüntüsü alabilir, reverse shell oluşturabilir ve daha birçok zararlı işlem gerçekleştirebilir.
-2. XOR Şifrelemesi
+Payload Obfuscator with XOR Encryption and Base64 Encoding
 
-Payload içeriği, belirli bir anahtar kullanılarak XOR şifrelemesiyle gizlenir. Bu, zararlı yazılımın tespit edilmesini zorlaştırır.
-3. Base64 Kodlama
+Step 1: Start the feature by running the following command in the tool on the command line:
 
-Şifrelenmiş veriler Base64 formatında kodlanarak daha da gizlenir. Base64, şifreli verinin okunabilir bir formata dönüştürülmesini sağlar.
-4. Obfuskasyon
+/bypass
 
-Lolbin:
-/lolbin yazarak  araç tan lolbin ler alailirsiniz hangi kullanım amacı ile ilgili olduğunuda size belirtir daha fazla ekliycektim ama kafa karıstırıcı olur mu diye düşündüm.
+Step 2: A prompt will appear on the screen to enter the PowerShell command. Type your command and press Enter.
 
-Avbypass:
-şu an demoda ancak  yine de edr ve amsi bypass eklendi /avbypass ile bakabilirsiniz
+Step 3: When the obfuscation process is complete, your PowerShell payload will be displayed on the screen in an encrypted and obfuscated form. You can use this encrypted command.
 
-Mlawares:
-/mlawares ile malwarwew türlerini kullanımlarını görebilir
+Features
 
-/ set (malware):
-bununla malware nizi seçip araç size yazdırabilir
+PowerShell Payload List
 
-Karmaşık değişken isimlendirmeleri ve kod bölme işlemleri ile PowerShell komutları obfuskasyon yapılır, böylece güvenlik yazılımları ve manuel denetimler tarafından anlaşılması zorlaştırılır.
-Kullanıcı Geri Bildirimleri
+On the server side, there are a number of pre-configured PowerShell payloads. These payloads can obtain network information, system information, capture Wi-Fi passwords, take screenshots, create reverse shells, and perform many other malicious operations. 2. XOR Encryption
 
-Bu araç, sızma testi ve güvenlik araştırmaları için faydalı olabilir, ancak etik dışı amaçlarla kullanılmamalıdır. Her zaman güvenlik testlerinizi izin alarak ve yasal sınırlar içinde gerçekleştirmeniz gerekmektedir.
+The payload content is hidden with XOR encryption using a specific key. This makes it difficult to detect malware. 3. Base64 Encoding
+
+Encrypted data is further hidden by encoding it in Base64 format. Base64 allows encrypted data to be converted into a readable format. 4. Obfuscation
+
+Lolbin: You can get lolbins from the tool by typing /lolbin, it also tells you what purpose it is for, I was going to add more but I thought it would be confusing.
+
+Avbypass: currently in demo but edr and amsi bypass added, you can look with /avbypass
+
+Mlawares: You can see the usage of malwarwew types with /mlawares
+
+/set (malware): with this, you can select your malware and the tool can write it to you
+
+PowerShell commands are obfuscated with complex variable naming and code splitting operations, thus making it difficult for security software and manual audits to understand. User Feedback
+
+This tool can be useful for penetration testing and security research, but should not be used for unethical purposes. You should always perform your security tests with permission and within legal limits.
